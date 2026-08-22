@@ -54,7 +54,10 @@ jobs:
 
           $tsUrl = "https://pkgs.tailscale.com/stable/tailscale-setup-1.82.0-amd64.msi"
           Invoke-WebRequest -Uri $tsUrl -OutFile "$env:TEMP\ts.msi"
-          Start-Process msiexec.exe -ArgumentList "/i", ""$env:TEMP\ts.msi"", "/quiet", "/norestart" -Wait
+          
+          # تم إصلاح علامات التنصيص هنا لتفادي أيرور التثبيت
+          Start-Process msiexec.exe -ArgumentList "/i", "$env:TEMP\ts.msi", "/quiet", "/norestart" -Wait
+          
           Remove-Item "$env:TEMP\ts.msi" -Force
 
           & "$env:ProgramFiles\Tailscale\tailscale.exe" up --authkey=${{ secrets.TAILSCALE_AUTH_KEY }} --hostname=gh-runner-r7x-${{ github.run_number }} --accept-routes
@@ -66,11 +69,11 @@ jobs:
           }
           if (-not $tsIP) { Write-Error "Network Fail"; exit 1 }
 
-          Write-Host "n=================="
+          Write-Host "`n=================="
           Write-Host "Address: $tsIP"
           Write-Host "Username: R7X"
           Write-Host "Password: $password"
-          Write-Host "==================n"
+          Write-Host "==================`n"
 
           $m = 340
           for ($i = 1; $i -le $m; $i++) {
@@ -89,8 +92,8 @@ jobs:
             inputs = @{ gh_api_token = "$token"; loops = "$next" }
           } | ConvertTo-Json -Depth 5
 
-          Invoke-RestMethod -Method POST 
-            -Uri "https://api.github.com/repos/${{ github.repository }}/actions/workflows/secure-rdp-latest-loop.yml/dispatches" 
+          Invoke-RestMethod -Method POST `
+            -Uri "https://api.github.com/repos/${{ github.repository }}/actions/workflows/secure-rdp-latest-loop.yml/dispatches" `
             -Headers @{ Authorization = "Bearer $token"; "Accept"="application/vnd.github+json" } `
             -Body $body
           Write-Host "✅ Secured handoff executed to loop iteration: $next"
