@@ -45,7 +45,7 @@ jobs:
           netsh advfirewall firewall add rule name="RDP-Tailscale" dir=in action=allow protocol=TCP localport=3389 | Out-Null
           Restart-Service -Name TermService -Force
 
-          $password = "Kai@2026!SecurePass"
+          $password = "admin@1234"
           $securePass = ConvertTo-SecureString $password -AsPlainText -Force
           
           if (-not (Get-LocalUser -Name "KAI" -ErrorAction SilentlyContinue)) {
