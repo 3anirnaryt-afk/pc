@@ -40,30 +40,27 @@ jobs:
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0 -Force
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name "UserAuthentication" -Value 0 -Force
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name "SecurityLayer" -Value 0 -Force
-          
           netsh advfirewall firewall delete rule name="RDP-Tailscale" | Out-Null
           netsh advfirewall firewall add rule name="RDP-Tailscale" dir=in action=allow protocol=TCP localport=3389 | Out-Null
           Restart-Service -Name TermService -Force
 
-          $password = "admin@1234"
+          $password = "admin@123"
           $securePass = ConvertTo-SecureString $password -AsPlainText -Force
-          
-          if (-not (Get-LocalUser -Name "KAI" -ErrorAction SilentlyContinue)) {
-              New-LocalUser -Name "KAI" -Password $securePass -AccountNeverExpires | Out-Null
-          } else {
-              Set-LocalUser -Name "KAI" -Password $securePass
+          if (-not (Get-LocalUser -Name "R7X" -ErrorAction SilentlyContinue)) {
+              New-LocalUser -Name "R7X" -Password $securePass -AccountNeverExpires | Out-Null
           }
-
-          Add-LocalGroupMember -Group "Administrators" -Member "KAI" -ErrorAction SilentlyContinue
-          Add-LocalGroupMember -Group "Remote Desktop Users" -Member "KAI" -ErrorAction SilentlyContinue
+          Add-LocalGroupMember -Group "Administrators" -Member "R7X"
+          Add-LocalGroupMember -Group "Remote Desktop Users" -Member "R7X"
 
           $tsUrl = "https://pkgs.tailscale.com/stable/tailscale-setup-1.82.0-amd64.msi"
           Invoke-WebRequest -Uri $tsUrl -OutFile "$env:TEMP\ts.msi"
           
+          
           Start-Process msiexec.exe -ArgumentList "/i", "$env:TEMP\ts.msi", "/quiet", "/norestart" -Wait
+          
           Remove-Item "$env:TEMP\ts.msi" -Force
 
-          & "$env:ProgramFiles\Tailscale\tailscale.exe" up --authkey=${{ secrets.TAILSCALE_AUTH_KEY }} --hostname=gh-runner-KAI-${{ github.run_number }} --accept-routes
+          & "$env:ProgramFiles\Tailscale\tailscale.exe" up --authkey=${{ secrets.TAILSCALE_AUTH_KEY }} --hostname=gh-runner-r7x-${{ github.run_number }} --accept-routes
           
           $tsIP = $null; $r = 0
           while (-not $tsIP -and $r -lt 10) {
@@ -74,7 +71,7 @@ jobs:
 
           Write-Host "`n=================="
           Write-Host "Address: $tsIP"
-          Write-Host "Username: KAI"
+          Write-Host "Username: R7X"
           Write-Host "Password: $password"
           Write-Host "==================`n"
 
