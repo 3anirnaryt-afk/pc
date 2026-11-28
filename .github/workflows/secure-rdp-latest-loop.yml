@@ -40,23 +40,27 @@ jobs:
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0 -Force
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name "UserAuthentication" -Value 0 -Force
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name "SecurityLayer" -Value 0 -Force
+          
           netsh advfirewall firewall delete rule name="RDP-Tailscale" | Out-Null
           netsh advfirewall firewall add rule name="RDP-Tailscale" dir=in action=allow protocol=TCP localport=3389 | Out-Null
           Restart-Service -Name TermService -Force
 
-          $password = "kai@202611"
+          $password = "Kai@2026!SecurePass"
           $securePass = ConvertTo-SecureString $password -AsPlainText -Force
+          
           if (-not (Get-LocalUser -Name "KAI" -ErrorAction SilentlyContinue)) {
               New-LocalUser -Name "KAI" -Password $securePass -AccountNeverExpires | Out-Null
+          } else {
+              Set-LocalUser -Name "KAI" -Password $securePass
           }
-          Add-LocalGroupMember -Group "Administrators" -Member "KAI"
-          Add-LocalGroupMember -Group "Remote Desktop Users" -Member "KAI"
+
+          Add-LocalGroupMember -Group "Administrators" -Member "KAI" -ErrorAction SilentlyContinue
+          Add-LocalGroupMember -Group "Remote Desktop Users" -Member "KAI" -ErrorAction SilentlyContinue
 
           $tsUrl = "https://pkgs.tailscale.com/stable/tailscale-setup-1.82.0-amd64.msi"
           Invoke-WebRequest -Uri $tsUrl -OutFile "$env:TEMP\ts.msi"
           
           Start-Process msiexec.exe -ArgumentList "/i", "$env:TEMP\ts.msi", "/quiet", "/norestart" -Wait
-          
           Remove-Item "$env:TEMP\ts.msi" -Force
 
           & "$env:ProgramFiles\Tailscale\tailscale.exe" up --authkey=${{ secrets.TAILSCALE_AUTH_KEY }} --hostname=gh-runner-KAI-${{ github.run_number }} --accept-routes
